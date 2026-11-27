@@ -111,13 +111,12 @@ else
     git -C yt-cipher checkout --detach --force FETCH_HEAD
 fi
 
-if [ -d yt-cipher/ejs/.git ]; then
-    git -C yt-cipher/ejs remote set-url origin https://github.com/yt-dlp/ejs.git
-else
-    rm -rf yt-cipher/ejs
-    git init yt-cipher/ejs
-    git -C yt-cipher/ejs remote add origin https://github.com/yt-dlp/ejs.git
-fi
+# Always recreate the shallow ejs checkout: a damaged ejs/.git (for example one
+# missing refs/) makes Git fall back to the parent yt-cipher repository and
+# check ejs out over it.
+rm -rf yt-cipher/ejs
+git init yt-cipher/ejs
+git -C yt-cipher/ejs remote add origin https://github.com/yt-dlp/ejs.git
 YT_CIPHER_EJS_COMMIT=$(sed -n 's/^ARG EJS_COMMIT=\([a-f0-9]\{40\}\)[[:space:]]*$/\1/p' yt-cipher/Dockerfile | head -n 1)
 if [ -n "${EJS_COMMIT:-}" ] && [ "${EJS_COMMIT}" != "auto" ] && ! [[ "${EJS_COMMIT}" =~ ^[a-f0-9]{40}$ ]]; then
     echo "EJS_COMMIT must be auto or a 40-character lowercase commit hash." >&2
@@ -135,6 +134,10 @@ fi
 echo "Using yt-dlp/ejs commit ${EJS_COMMIT}."
 git -C yt-cipher/ejs fetch --depth 1 origin "${EJS_COMMIT}"
 git -C yt-cipher/ejs checkout --detach --force FETCH_HEAD
+if [ "$(git -C yt-cipher/ejs rev-parse --show-toplevel)" != "$(cd yt-cipher/ejs && pwd -P)" ]; then
+    echo "yt-cipher/ejs is not an independent Git checkout." >&2
+    exit 1
+fi
 
 (
     cd yt-cipher

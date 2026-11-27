@@ -55,6 +55,7 @@ When YouTube playback starts failing with cipher errors:
 1. Re-import `egg-zulu-lavalink-stack.json` so the Egg uses the current defaults.
 2. Servers created before `auto` existed keep their stored value. In the admin panel, open the server, go to **Startup**, and set `EJS_COMMIT` to `auto`.
 3. Run **Reinstall**. The installer marks the volume as a Git `safe.directory`, because the root installer container would otherwise reject the existing `yt-cipher` checkout owned by the server user (`fatal: detected dubious ownership`) and stop before updating it.
+   The installer always recreates `yt-cipher/ejs` from scratch, so a damaged `ejs/.git` cannot make Git operate on the parent `yt-cipher` repository.
    The install log shows `Using yt-dlp/ejs commit <hash>.`; it should match the latest `ARG EJS_COMMIT=` in `yt-cipher`. Back up `plugins/zulu-media-plugin.jar` first if the reinstall clears it.
 
 ## Validation
