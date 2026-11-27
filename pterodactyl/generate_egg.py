@@ -89,7 +89,7 @@ variables = [
     variable("FFmpeg MD5", "Checksum published alongside the static FFmpeg archive.", "FFMPEG_CHECKSUM_URL", "https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.tar.xz.md5", "required|string|url", visible=False, editable=False),
     variable("yt-cipher Repository", "Source repository installed by the Egg.", "YT_CIPHER_GIT_REPOSITORY", "https://github.com/kikkia/yt-cipher.git", "required|string|url", visible=False, editable=False),
     variable("yt-cipher Git Ref", "Branch, tag, or commit installed by the Egg.", "YT_CIPHER_GIT_REF", "master", "required|string|max:100", visible=False, editable=False),
-    variable("yt-dlp/ejs Commit", "yt-dlp/ejs commit patched by yt-cipher; auto uses the commit pinned by the installed yt-cipher Dockerfile.", "EJS_COMMIT", "auto", "required|string|regex:/^(auto|[a-f0-9]{40})$/", visible=False, editable=False),
+    variable("yt-dlp/ejs Commit", "yt-dlp/ejs commit patched by yt-cipher; auto uses the commit pinned by the installed yt-cipher Dockerfile.", "EJS_COMMIT", "auto", "required|string|min:4|max:40", visible=False, editable=False),
     variable("GitHub User", "Optional GitHub username for private repositories or API rate limits.", "GITHUB_USER", "", "nullable|string", visible=False, editable=False),
     variable("GitHub OAuth Token", "Optional GitHub token paired with GitHub User.", "GITHUB_OAUTH_TOKEN", "", "nullable|string", visible=False, editable=False),
 ]

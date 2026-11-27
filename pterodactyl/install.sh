@@ -10,6 +10,10 @@ apt-get update
 apt-get install -y --no-install-recommends ca-certificates curl git jq python3 python3-yaml tar unzip xz-utils
 rm -rf /var/lib/apt/lists/*
 
+# The installer runs as root while the persistent volume is owned by the server
+# user; without this, Git refuses existing checkouts as "dubious ownership".
+git config --global --add safe.directory '*'
+
 mkdir -p /mnt/server
 cd /mnt/server
 mkdir -p bin data/zulu-media plugins
@@ -115,6 +119,10 @@ else
     git -C yt-cipher/ejs remote add origin https://github.com/yt-dlp/ejs.git
 fi
 YT_CIPHER_EJS_COMMIT=$(sed -n 's/^ARG EJS_COMMIT=\([a-f0-9]\{40\}\)[[:space:]]*$/\1/p' yt-cipher/Dockerfile | head -n 1)
+if [ -n "${EJS_COMMIT:-}" ] && [ "${EJS_COMMIT}" != "auto" ] && ! [[ "${EJS_COMMIT}" =~ ^[a-f0-9]{40}$ ]]; then
+    echo "EJS_COMMIT must be auto or a 40-character lowercase commit hash." >&2
+    exit 1
+fi
 if [ -z "${EJS_COMMIT:-}" ] || [ "${EJS_COMMIT}" = "auto" ]; then
     if [ -z "${YT_CIPHER_EJS_COMMIT}" ]; then
         echo "Unable to read the yt-dlp/ejs commit pinned by yt-cipher/Dockerfile; set EJS_COMMIT explicitly." >&2

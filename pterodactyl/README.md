@@ -48,13 +48,14 @@ The hidden `GITHUB_USER` and `GITHUB_OAUTH_TOKEN` variables remain optional and 
 
 `yt-cipher` solves YouTube signature and `n` challenges with a patched copy of [yt-dlp/ejs](https://github.com/yt-dlp/ejs). Each `yt-cipher` revision expects the `ejs` commit pinned as `ARG EJS_COMMIT=` in its own `Dockerfile`; an older `ejs` cannot solve newer YouTube player scripts and fails with errors such as `TypeError: a.addOnDisposeCallback is not a function`, after which Lavalink reports `Remote cipher service request to resolve URL failed with status code: 500` and `All clients failed to load the item`.
 
-The hidden `EJS_COMMIT` variable defaults to `auto`: the installer reads the commit from the installed `yt-cipher/Dockerfile`, so `yt-cipher` and `ejs` always stay in sync. A 40-character commit hash is still accepted as an explicit override; the installer prints a warning when it differs from the commit pinned by `yt-cipher`.
+The hidden `EJS_COMMIT` variable defaults to `auto`: the installer reads the commit from the installed `yt-cipher/Dockerfile`, so `yt-cipher` and `ejs` always stay in sync. A 40-character commit hash is still accepted as an explicit override (the installer validates the format, because a Laravel `regex` rule containing `|` breaks Pterodactyl's rule parser and returns HTTP 500); the installer prints a warning when it differs from the commit pinned by `yt-cipher`.
 
 When YouTube playback starts failing with cipher errors:
 
 1. Re-import `egg-zulu-lavalink-stack.json` so the Egg uses the current defaults.
 2. Servers created before `auto` existed keep their stored value. In the admin panel, open the server, go to **Startup**, and set `EJS_COMMIT` to `auto`.
-3. Run **Reinstall**. The install log shows `Using yt-dlp/ejs commit <hash>.`; it should match the latest `ARG EJS_COMMIT=` in `yt-cipher`. Back up `plugins/zulu-media-plugin.jar` first if the reinstall clears it.
+3. Run **Reinstall**. The installer marks the volume as a Git `safe.directory`, because the root installer container would otherwise reject the existing `yt-cipher` checkout owned by the server user (`fatal: detected dubious ownership`) and stop before updating it.
+   The install log shows `Using yt-dlp/ejs commit <hash>.`; it should match the latest `ARG EJS_COMMIT=` in `yt-cipher`. Back up `plugins/zulu-media-plugin.jar` first if the reinstall clears it.
 
 ## Validation
 
