@@ -44,6 +44,18 @@ The Egg never downloads or builds the Zulu Media plugin. Its startup validation 
 
 The hidden `GITHUB_USER` and `GITHUB_OAUTH_TOKEN` variables remain optional and are used only to avoid GitHub API rate limits while downloading public dependencies. They are not used to obtain the Zulu Media plugin.
 
+## yt-cipher and yt-dlp/ejs
+
+`yt-cipher` solves YouTube signature and `n` challenges with a patched copy of [yt-dlp/ejs](https://github.com/yt-dlp/ejs). Each `yt-cipher` revision expects the `ejs` commit pinned as `ARG EJS_COMMIT=` in its own `Dockerfile`; an older `ejs` cannot solve newer YouTube player scripts and fails with errors such as `TypeError: a.addOnDisposeCallback is not a function`, after which Lavalink reports `Remote cipher service request to resolve URL failed with status code: 500` and `All clients failed to load the item`.
+
+The hidden `EJS_COMMIT` variable defaults to `auto`: the installer reads the commit from the installed `yt-cipher/Dockerfile`, so `yt-cipher` and `ejs` always stay in sync. A 40-character commit hash is still accepted as an explicit override; the installer prints a warning when it differs from the commit pinned by `yt-cipher`.
+
+When YouTube playback starts failing with cipher errors:
+
+1. Re-import `egg-zulu-lavalink-stack.json` so the Egg uses the current defaults.
+2. Servers created before `auto` existed keep their stored value. In the admin panel, open the server, go to **Startup**, and set `EJS_COMMIT` to `auto`.
+3. Run **Reinstall**. The install log shows `Using yt-dlp/ejs commit <hash>.`; it should match the latest `ARG EJS_COMMIT=` in `yt-cipher`. Back up `plugins/zulu-media-plugin.jar` first if the reinstall clears it.
+
 ## Validation
 
 Pterodactyl considers startup complete when Lavalink logs `Started Launcher in`. Once running, verify the complete media stack:

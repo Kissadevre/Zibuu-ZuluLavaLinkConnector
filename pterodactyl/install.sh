@@ -114,6 +114,17 @@ else
     git init yt-cipher/ejs
     git -C yt-cipher/ejs remote add origin https://github.com/yt-dlp/ejs.git
 fi
+YT_CIPHER_EJS_COMMIT=$(sed -n 's/^ARG EJS_COMMIT=\([a-f0-9]\{40\}\)[[:space:]]*$/\1/p' yt-cipher/Dockerfile | head -n 1)
+if [ -z "${EJS_COMMIT:-}" ] || [ "${EJS_COMMIT}" = "auto" ]; then
+    if [ -z "${YT_CIPHER_EJS_COMMIT}" ]; then
+        echo "Unable to read the yt-dlp/ejs commit pinned by yt-cipher/Dockerfile; set EJS_COMMIT explicitly." >&2
+        exit 1
+    fi
+    EJS_COMMIT="${YT_CIPHER_EJS_COMMIT}"
+elif [ -n "${YT_CIPHER_EJS_COMMIT}" ] && [ "${EJS_COMMIT}" != "${YT_CIPHER_EJS_COMMIT}" ]; then
+    echo "WARNING: EJS_COMMIT ${EJS_COMMIT} differs from ${YT_CIPHER_EJS_COMMIT} pinned by yt-cipher; set EJS_COMMIT to auto unless this override is intended." >&2
+fi
+echo "Using yt-dlp/ejs commit ${EJS_COMMIT}."
 git -C yt-cipher/ejs fetch --depth 1 origin "${EJS_COMMIT}"
 git -C yt-cipher/ejs checkout --detach --force FETCH_HEAD
 
